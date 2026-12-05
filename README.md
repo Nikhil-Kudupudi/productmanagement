@@ -1,54 +1,62 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
-    <meta
-      name="description"
-      content="Web site created using create-react-app"
-    />
-    <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
-    <!--
-      manifest.json provides metadata used when your web app is installed on a
-      user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
-    -->
-    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
-    <!-- CSS only -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-OERcA2EqjJCMA+/3y+gxIOqMEjwtxJY7qPCqsdltbNJuaOe923+mo//f6V8Qbsw3" crossorigin="anonymous"></script>
+# Product Management (React front end)
 
-<link
-  rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css"
-  integrity="sha384-0evHe/X+R7YkIZDRvuzKMRqM+OrBnVFBL6DOitfPri4tjfHxaWutUpFmBp4vmVor"
-  crossorigin="anonymous"
-/>
-    <!--
-      Notice the use of %PUBLIC_URL% in the tags above.
-      It will be replaced with the URL of the `public` folder during the build.
-      Only files inside the `public` folder can be referenced from the HTML.
+A React single-page app for managing a personal product catalogue: users sign up, log in, then add, list and update products (id, name, cost, company). It is a front end only and expects a separate REST API on `http://localhost:8080`, which is not included in this repo.
 
-      Unlike "/favicon.ico" or "favicon.ico", "%PUBLIC_URL%/favicon.ico" will
-      work correctly both with client-side routing and a non-root public URL.
-      Learn how to configure a non-root public URL by running `npm run build`.
-    -->
-    <title>React App</title>
-  </head>
- 
-  <body>
+## Features
+- Sign up and log in
+- Home page with user details and a logout action
+- Add a product, view your products, edit a product
+- Bootstrap 5 responsive styling
 
-    <noscript>You need to enable JavaScript to run this app.</noscript>
-    <div id="root"></div>
-    <!--
-      This HTML file is a template.
-      If you open it directly in the browser, you will see an empty page.
+## Tech stack
+| Area | Tools |
+|---|---|
+| UI | React 18, Create React App (react-scripts 5.0.1), Bootstrap 5, react-icons |
+| Routing | react-router-dom v6 |
+| HTTP | axios |
+| Tests | React Testing Library (only the default CRA test exists) |
+| CI / deploy | GitHub Actions (SonarQube scan + build), gh-pages |
 
-      You can add webfonts, meta tags, or analytics to this file.
-      The build step will place the bundled scripts into the <body> tag.
+## Project structure
+```
+src/
+  App.js                 routes
+  components/Index/      User (landing), Login, Signup
+  components/Home/       Home, Headerbar, UserDetails, AddProduct,
+                         ProductDetails, UpdateProduct, Logout
+public/                  CRA HTML template and icons
+.github/workflows/       build.yml
+```
 
-      To begin the development, run `npm start` or `yarn start`.
-      To create a production bundle, use `npm run build` or `yarn build`.
-    -->
-  </body>
-</html>
+## Backend API expected
+The code calls these endpoints on `http://localhost:8080` (hard-coded in the components):
+
+| Method | Path | Used for |
+|---|---|---|
+| POST | `/user` | sign up |
+| POST | `/login` | log in |
+| POST | `/getdetails` | fetch user details |
+| POST | `/addproduct` | called at signup |
+| PUT | `/addnewproduct` | add a product |
+| GET | `/productdetails/{email}` | list a user's products |
+| PUT | `/updateproduct` | update a product |
+
+The logged-in user's email (and the product being edited) is kept in `localStorage`.
+
+## Setup and run
+```
+npm install
+npm start          # http://localhost:3000, needs the API on :8080
+npm run build      # production build
+npm test
+npm run deploy     # publish build/ to GitHub Pages via gh-pages
+```
+
+## Configuration
+No environment variables are used. The API base URL is hard-coded; the CI workflow reads the secrets `SONAR_TOKEN` and `SONAR_HOST_URL`.
+
+## Known limitations
+- No backend in this repo, so the app does not work standalone.
+- API URL is hard-coded to localhost; login state is just an email in `localStorage` (no tokens).
+- Router `basename` in `App.js` contains a stray line break, and tests are only the CRA boilerplate.
+- `src.zip` (a source archive) is committed to the repo.
